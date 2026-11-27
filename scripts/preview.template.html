@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LZdev README Preview</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Pré-visualização do profile/README.md com o mesmo enquadramento da página
+     da organização: coluna de ~880px, tipografia de sistema e as regras de
+     markdown que o README usa (tabela, details, sub). Gerado por build.mjs. */
+  :root {
+    --bg: #ffffff; --panel: #ffffff; --ink: #1f2328; --muted: #59636e;
+    --line: #d1d9e0; --row: #f6f8fa; --link: #0969da; --chip: #f6f8fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117; --panel: #0d1117; --ink: #f0f6fc; --muted: #9198a1;
+      --line: #3d444d; --row: #151b23; --link: #4493f8; --chip: #151b23;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1117; --panel: #0d1117; --ink: #f0f6fc; --muted: #9198a1;
+    --line: #3d444d; --row: #151b23; --link: #4493f8; --chip: #151b23;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    z-index: 10; background: var(--bg);
+  }
+  .bar {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; display: flex; flex-wrap: wrap;
+    gap: 8px 12px; align-items: center; justify-content: space-between;
+    padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--bg);
+    border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted);
+  }
+  .seg button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+  .bar b { color: var(--ink); font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted); font: inherit;
+    padding: 5px 12px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--chip); color: var(--ink); font-weight: 600; }
+  main {
+    max-width: 912px; margin: 0 auto; padding-block: 24px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .box { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 24px; }
+  .box > .label { font-size: 12px; color: var(--muted); margin: -8px 0 16px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .md img { max-width: 100%; vertical-align: middle; }
+  .md a { color: var(--link); text-decoration: none; }
+  .md p { margin: 0 0 16px; }
+  .md sub { font-size: 75%; color: var(--muted); }
+  .md table { border-collapse: collapse; margin: 0 0 16px; width: max-content; max-width: 100%; display: block; overflow: auto; }
+  .md td { border: 1px solid var(--line); padding: 6px 13px; }
+  .md tr:nth-child(2n) { background: var(--row); }
+  .md details { margin: 0 0 16px; }
+  .md summary { cursor: pointer; margin-bottom: 4px; }
+  @media (max-width: 600px) { .box { padding: 12px; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span><b>LZdevelopers / .github</b> · profile/README.md</span>
+  <span class="seg" role="group" aria-label="Tema">
+    <button data-set="auto" aria-pressed="true">Auto</button>
+    <button data-set="dark" aria-pressed="false">Escuro</button>
+    <button data-set="light" aria-pressed="false">Claro</button>
+  </span>
+</div>
+<main>
+  <div class="box">
+    <div class="label">README.md</div>
+    <article class="md">
+<!--README-->
+    </article>
+  </div>
+</main>
+<script>
+  // Força o tema: além das cores da página, reescreve o `media` de cada
+  // <source> — o <picture> segue o tema do sistema, não um atributo.
+  // "Auto" respeita um tema já definido por quem hospeda a página (data-theme
+  // no <html>); sem ele, vale a preferência do sistema, como no GitHub.
+  const root = document.documentElement;
+  const hostTheme = root.getAttribute('data-theme');
+  const sources = [...document.querySelectorAll('picture source')].map((s) => ({ el: s, media: s.media }));
+  function apply(mode) {
+    const forced = mode === 'auto' ? hostTheme : mode;
+    if (forced) root.setAttribute('data-theme', forced);
+    else root.removeAttribute('data-theme');
+    for (const { el, media } of sources) {
+      el.media = forced ? (media.includes(forced) ? 'all' : 'not all') : media;
+    }
+    for (const b of document.querySelectorAll('[data-set]')) b.setAttribute('aria-pressed', String(b.dataset.set === mode));
+    try { localStorage.setItem('lz-preview-theme', mode); } catch (e) {}
+  }
+  for (const b of document.querySelectorAll('[data-set]')) b.addEventListener('click', () => apply(b.dataset.set));
+  let saved = 'auto';
+  try { saved = localStorage.getItem('lz-preview-theme') || 'auto'; } catch (e) {}
+  apply(saved);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "lzdev-github-profile",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "README da organização LZdev no GitHub (repositório .github)",
+  "scripts": {
+    "images": "python scripts/images.py",
+    "build": "node scripts/build.mjs",
+    "metrics": "python scripts/metrics.py"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
