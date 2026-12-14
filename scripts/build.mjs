@@ -388,10 +388,11 @@ function projectCard(p, ci, flip) {
   const tx = flip ? fx + fw + 56 : 56 // coluna de texto
   const colW = flip ? W - tx - 48 : fx - 56 - 48
 
-  // a marca da LZdev vem do <use>; GlobalTime e hipotetic, dos próprios logos
+  // a marca da LZdev vem do <use>; GlobalTime e Fileosophy, dos próprios logos
   const logoImg = p.logo === 'lzdev' ? null : dataUri(`logo-${p.logo}.png`)
+  const lp = p.logoPx ?? 30 // logos altos e estreitos (o Atlas) pedem um quadro maior
   const logo = `<rect x="${tx}" y="64" width="48" height="48" rx="13" fill="${t.surface2}" stroke="${t.lineStrong}"/>${
-    logoImg ? `<image x="${tx + 9}" y="73" width="30" height="30" href="${logoImg}"/>` : mark(tx + 24, 88, 30)
+    logoImg ? `<image x="${tx + 24 - lp / 2}" y="${88 - lp / 2}" width="${lp}" height="${lp}" href="${logoImg}"/>` : mark(tx + 24, 88, 30)
   }`
 
   const urlO = { size: 14, w: 600 }

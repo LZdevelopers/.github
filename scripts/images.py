@@ -6,7 +6,8 @@ Prepara as imagens que o build.mjs embute nos SVGs:
 
   logo-lzdev.png        a marca da LZdev, recortada do logo.png original do
                         site (mesmo arquivo de onde sai o logo-mark do site)
-  logo-*.png            símbolos do GlobalTime e do hipotetic
+  logo-*.png            símbolos do GlobalTime e do Fileosophy (este, renderizado
+                        do logo-atlas.svg do projeto, em branco)
   screen-*.webp         prints dos sites, 1200px de largura
   avatar-<login>.webp   foto do GitHub de cada dev (baixada na hora)
 
@@ -49,10 +50,15 @@ def logo(name, size, white=False):
     out.save(OUT / f"logo-{name}.png", optimize=True)
 
 
-def screen(name, width=1200):
+def screen(name, width=1200, crop=False):
     """Print em 16:9 (a janela do cartão). Mais largo que isso, o print ganha
     altura embaixo na cor do fundo da página — em vez de perder as laterais."""
     im = Image.open(SRC / f"screen-{name}.png").convert("RGB")
+    if crop and im.width * 9 > im.height * 16:
+        # página com margens laterais largas: corta as laterais, centrado
+        w = round(im.height * 16 / 9)
+        x = (im.width - w) // 2
+        im = im.crop((x, 0, x + w, im.height))
     target_h = round(im.width * 9 / 16)
     if im.height < target_h:
         fill = im.getpixel((8, im.height - 8))
@@ -73,9 +79,10 @@ def avatar(login, size=192):
 if __name__ == "__main__":
     logo("lzdev", 480, white=True)
     logo("global-time", 160, white=True)
-    logo("hipotetic", 160)
-    for s in ("lzdev-website", "global-time", "hipotetic"):
+    logo("fileosophy", 160, white=True)
+    for s in ("lzdev-website", "global-time"):
         screen(s)
+    screen("fileosophy", crop=True)
 
     # logins dos devs: lidos do content.mjs, para não manter a lista em dois lugares
     content = (HERE / "content.mjs").read_text(encoding="utf-8")

@@ -16,7 +16,7 @@
 <br><br>
 <a href="https://github.com/LZdevelopers/Global-Time"><img alt="GlobalTime — Hora certa sincronizada no seu fuso e 15 ferramentas de tempo — relógio mundial, calendário com feriados, clima e mais — em 13 idiomas, PWA offline e sem nenhuma dependência em produção." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-global-time.svg" width="100%"></a>
 <br><br>
-<a href="https://github.com/LZdevelopers/hipotetic"><img alt="hipotetic — 35 ferramentas para vídeo, áudio, imagem, PDF e documentos. Quase tudo roda no navegador, com WebAssembly: rápido, gratuito e sem enviar os seus arquivos para ninguém." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-hipotetic.svg" width="100%"></a>
+<a href="https://github.com/LZdevelopers/Fileosophy"><img alt="Fileosophy — 71 ferramentas para converter, comprimir, cortar e juntar vídeo, áudio, imagem, PDF e documentos. Quase tudo roda no navegador, com WebAssembly: gratuito, sem cadastro e sem enviar seus arquivos." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-fileosophy.svg" width="100%"></a>
 <br><br><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/stack-light.svg"><img alt="A stack que sustenta cada entrega" src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/stack-dark.svg" width="100%"></picture>
 <br><br><br>
