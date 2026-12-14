@@ -12,7 +12,7 @@
 <br><br><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/head-projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/head-projects-light.svg"><img alt="Resultado entregue, não portfólio de conceito" src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/head-projects-dark.svg" width="100%"></picture>
 <br>
-<a href="https://github.com/LZdevelopers/LZdev-Website"><img alt="LZdev Website — O nosso próprio site: página única focada em conversão, com dashboard em 3D montado só com CSS e SVG, quatro dependências no total e nenhuma biblioteca de animação." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-lzdev-website.svg" width="100%"></a>
+<a href="https://github.com/LZdevelopers/LZdev-Website"><img alt="LZdev Website — O nosso próprio site: página única focada em conversão, em português, inglês e espanhol, com a estrela da marca em 3D, que gira e reage ao mouse, desenhada em canvas, sem biblioteca 3D." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-lzdev-website.svg" width="100%"></a>
 <br><br>
 <a href="https://github.com/LZdevelopers/Global-Time"><img alt="GlobalTime — Hora certa sincronizada no seu fuso e 15 ferramentas de tempo — relógio mundial, calendário com feriados, clima e mais — em 13 idiomas, PWA offline e sem nenhuma dependência em produção." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-global-time.svg" width="100%"></a>
 <br><br>

@@ -70,9 +70,9 @@ export const projects = {
       repo: 'LZdev-Website',
       text: [
         'O nosso próprio site: página única focada em',
-        'conversão, com dashboard em 3D montado só com',
-        'CSS e SVG, quatro dependências no total e',
-        'nenhuma biblioteca de animação.',
+        'conversão, em português, inglês e espanhol, com',
+        'a estrela da marca em 3D, que gira e reage ao',
+        'mouse, desenhada em canvas, sem biblioteca 3D.',
       ],
       stack: ['React', 'Vite', 'Tailwind CSS'],
       url: 'https://lzdev.com.br',
