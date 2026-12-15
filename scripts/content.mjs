@@ -2,10 +2,12 @@
  * Fonte única do conteúdo do README da organização.
  *
  * Mesma regra do site (lzdev-website/src/data/site.js): nenhum SVG tem texto
- * fixo. Mudou um projeto, um texto ou um nome? Edite aqui e rode
- * `npm run build` — o gerador refaz os SVGs, o profile/README.md e o
- * preview.html. Trocou um print, um logo ou um login do GitHub? Rode antes
- * `npm run images`.
+ * fixo. Mudou um texto ou um nome? Edite aqui e rode `npm run build` — o
+ * gerador refaz os SVGs, o profile/README.md e o preview.html. Trocou um login
+ * do GitHub? Rode antes `npm run images`.
+ *
+ * OS PROJETOS NÃO FICAM AQUI: estão no projetos.json, na raiz, que dá para
+ * editar pelo próprio GitHub (ver docs/PROJETOS.md).
  */
 
 export const org = {
@@ -54,64 +56,13 @@ export const links = [
 ]
 
 /* -------------------------------------------------------------------------- */
-/*  PROJETOS — um cartão por linha, print do site alternando de lado.         */
-/*  `logo`: scripts/images/logo-<logo>.png · `screen`: screen-<screen>.webp   */
+/*  PROJETOS — só o cabeçalho da seção. A lista está no projetos.json.        */
 /* -------------------------------------------------------------------------- */
 export const projects = {
   eyebrow: 'Projetos',
   title: 'Resultado entregue, não portfólio de conceito',
   subtitle: 'O que já está no ar e em uso — do nosso site à ferramenta pública.',
-  items: [
-    {
-      id: 'lzdev-website',
-      name: 'LZdev Website',
-      logo: 'lzdev',
-      screen: 'lzdev-website',
-      repo: 'LZdev-Website',
-      text: [
-        'O nosso próprio site: página única focada em',
-        'conversão, em português, inglês e espanhol, com',
-        'a estrela da marca em 3D, que gira e reage ao',
-        'mouse, desenhada em canvas, sem biblioteca 3D.',
-      ],
-      stack: ['React', 'Vite', 'Tailwind CSS'],
-      url: 'https://lzdev.com.br',
-      urlLabel: 'lzdev.com.br',
-    },
-    {
-      id: 'global-time',
-      name: 'GlobalTime',
-      logo: 'global-time',
-      screen: 'global-time',
-      repo: 'Global-Time',
-      text: [
-        'Hora certa sincronizada no seu fuso e 15',
-        'ferramentas de tempo — relógio mundial, calendário',
-        'com feriados, clima e mais — em 13 idiomas, PWA',
-        'offline e sem nenhuma dependência em produção.',
-      ],
-      stack: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
-      url: 'https://global-time.lzdev.com.br',
-      urlLabel: 'global-time.lzdev.com.br',
-    },
-    {
-      id: 'fileosophy',
-      name: 'Fileosophy',
-      logo: 'fileosophy',
-      screen: 'fileosophy',
-      repo: 'Fileosophy',
-      text: [
-        '71 ferramentas para converter, comprimir, cortar',
-        'e juntar vídeo, áudio, imagem, PDF e documentos.',
-        'Quase tudo roda no navegador, com WebAssembly:',
-        'gratuito, sem cadastro e sem enviar seus arquivos.',
-      ],
-      stack: ['React', 'Vite', 'WebAssembly', 'ffmpeg'],
-      url: 'https://fileosophy.lzdev.com.br',
-      urlLabel: 'fileosophy.lzdev.com.br',
-      logoPx: 38,
-    },
-  ],
+  // os projetos em si ficam no projetos.json, na raiz do repositório
 }
 
 /* -------------------------------------------------------------------------- */

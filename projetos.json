@@ -1,0 +1,29 @@
+[
+  {
+    "nome": "LZdev Website",
+    "descricao": "O nosso próprio site: página única focada em conversão, em português, inglês e espanhol, com a estrela da marca em 3D, que gira e reage ao mouse, desenhada em canvas, sem biblioteca 3D.",
+    "tags": ["React", "Vite", "Tailwind CSS"],
+    "site": "https://lzdev.com.br",
+    "repositorio": "https://github.com/LZdevelopers/LZdev-Website",
+    "logo": "https://raw.githubusercontent.com/LZdevelopers/LZdev-Website/main/public/logo-mark-256.png",
+    "logoBranca": true
+  },
+  {
+    "nome": "GlobalTime",
+    "descricao": "Hora certa sincronizada no seu fuso e 15 ferramentas de tempo — relógio mundial, calendário com feriados, clima e mais — em 13 idiomas, PWA offline e sem nenhuma dependência em produção.",
+    "tags": ["HTML", "CSS", "JavaScript", "Vercel"],
+    "site": "https://global-time.lzdev.com.br",
+    "repositorio": "https://github.com/LZdevelopers/Global-Time",
+    "logo": "https://raw.githubusercontent.com/LZdevelopers/Global-Time/main/logos/logo-white.png",
+    "logoBranca": true
+  },
+  {
+    "nome": "Fileosophy",
+    "descricao": "71 ferramentas para converter, comprimir, cortar e juntar vídeo, áudio, imagem, PDF e documentos. Quase tudo roda no navegador, com WebAssembly: gratuito, sem cadastro e sem enviar seus arquivos.",
+    "tags": ["React", "Vite", "WebAssembly", "ffmpeg"],
+    "site": "https://fileosophy.lzdev.com.br",
+    "repositorio": "https://github.com/LZdevelopers/Fileosophy",
+    "logo": "https://raw.githubusercontent.com/LZdevelopers/Fileosophy/main/public/logos/logo-atlas.svg",
+    "logoBranca": true
+  }
+]

@@ -11,24 +11,33 @@ identidade da LZdev — preto e grafite, a marca original (recortada do
 escuros; os demais cartões existem em versão escura e clara, e o GitHub escolhe
 pela preferência do visitante (`<picture>` + `prefers-color-scheme`).
 
-## Como alterar
+## Projetos: pelo próprio GitHub
 
-1. **Texto** — edite [`scripts/content.mjs`](scripts/content.mjs): projetos,
-   equipe, stack, processo, links. Nenhum SVG tem texto fixo.
-2. **Imagens** — troque o arquivo em `scripts/images/src/` (prints dos sites e
-   logos) e rode `npm run images`. O mesmo comando baixa de novo a foto do
-   GitHub de cada dev listado no `content.mjs`.
-3. Gere tudo:
+Os projetos ficam no [`projetos.json`](projetos.json). Edite pelo GitHub
+([abrir no editor](https://github.com/LZdevelopers/.github/edit/main/projetos.json))
+e faça o commit: o workflow **Atualizar projetos** baixa os logos, tira o print
+de projeto novo, gera os cartões e publica sozinho. Campos, passo a passo e
+como refazer um print: [`docs/PROJETOS.md`](docs/PROJETOS.md).
+
+## O resto do conteúdo
+
+1. **Texto** — edite [`scripts/content.mjs`](scripts/content.mjs): hero,
+   equipe, stack, processo, links. Nenhum SVG tem texto fixo. Um commit nesse
+   arquivo pelo GitHub também dispara o workflow, que gera tudo de novo.
+2. **No computador**, gere tudo:
 
    ```bash
+   npm run portfolio   # prints e logos dos projetos (só os que faltam)
+   npm run images      # prepara as imagens e baixa as fotos da equipe
    npm run build
    ```
 
-4. Abra **`preview.html`** no navegador para conferir (seletor
+3. Abra **`preview.html`** no navegador para conferir (seletor
    Auto / Escuro / Claro no topo).
-5. Commit de `scripts/` e `profile/` e push para `main`.
+4. Commit de `scripts/` e `profile/` e push para `main`.
 
-O build avisa no terminal se algum texto passar da largura do cartão.
+O build avisa no terminal se algum texto passar da largura do cartão, e falha
+se um projeto do `projetos.json` não couber no cartão.
 
 ### Requisitos
 
@@ -37,15 +46,23 @@ O build avisa no terminal se algum texto passar da largura do cartão.
   `pip install pillow fonttools brotli`. O Pillow só é usado pelo
   `npm run images`. Com o fontTools, cada SVG leva só os glifos que usa; sem
   ele, o build funciona e embute as fontes inteiras.
+- **Chrome ou Edge**, para o `npm run portfolio` (prints e logos).
 
 ## Estrutura
 
 ```
+projetos.json                os projetos do README (edite pelo GitHub)
+docs/PROJETOS.md             como editar o projetos.json e refazer prints
+.github/workflows/
+└─ projetos.yml              "Atualizar projetos": gera e publica a cada commit no projetos.json
 profile/
 ├─ README.md                 gerado — o que aparece na página da organização
 └─ assets/                   gerado — um SVG por cartão (e por tema, quando há)
 scripts/
-├─ content.mjs               fonte única do conteúdo
+├─ content.mjs               o resto do conteúdo (hero, equipe, stack, processo…)
+├─ projetos.mjs              lê e valida o projetos.json
+├─ portfolio.mjs             prints dos sites e logos dos projetos (Chrome)
+├─ lib/browser.mjs           Chrome sem dependência (DevTools Protocol)
 ├─ build.mjs                 gerador (SVGs, README, preview)
 ├─ images.py                 recorta logos, prints e fotos para scripts/images/
 ├─ images/                   imagens prontas para embutir (+ src/ com os originais)

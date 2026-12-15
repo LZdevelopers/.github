@@ -1,10 +1,12 @@
 /**
  * Gerador do README da organização LZdev.
  *
- *   npm run images   (só quando mudar print, logo ou foto do GitHub)
+ *   npm run portfolio   (prints e logos dos projetos — ver portfolio.mjs)
+ *   npm run images      (prepara prints, logos e fotos do GitHub)
  *   npm run build
  *
- * Lê scripts/content.mjs e scripts/images/ e escreve:
+ * Lê projetos.json (os projetos), scripts/content.mjs (o resto do texto) e
+ * scripts/images/, e escreve:
  *   profile/assets/*.svg   cartões animados (os temáticos em dark e light)
  *   profile/README.md      o README exibido em github.com/LZdevelopers
  *   preview.html           pré-visualização local, com troca de tema
@@ -23,12 +25,26 @@ import { fileURLToPath } from 'node:url'
 import * as C from './content.mjs'
 import { brandIcons, strokeIcons } from './icons.mjs'
 import * as Stella from './stella.mjs'
+import { loadProjects } from './projetos.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 const ASSETS = path.join(ROOT, 'profile', 'assets')
 const IMAGES = path.join(HERE, 'images')
 const METRICS = JSON.parse(readFileSync(path.join(HERE, 'metrics.json'), 'utf8'))
+
+/** Erro de conteúdo: explica o que mudar e encerra sem escrever nada. */
+function fail(message) {
+  console.error(`\nO README não foi gerado.\n\n${message}\n`)
+  process.exit(1)
+}
+
+let PROJECTS
+try {
+  PROJECTS = loadProjects()
+} catch (error) {
+  fail(error.message)
+}
 
 /* ========================================================================== */
 /*  TOKENS — espelham lzdev-website/src/styles/index.css                      */
@@ -102,6 +118,27 @@ function measure(str, { fam = 'sans', w = 400, size = 14, ls = 0 } = {}) {
   let em = 0
   for (const ch of str) em += table[ch] ?? 0.56
   return em * size + ls * [...str].length
+}
+
+/** Quebra um texto em linhas de até `max` px (sem hifenizar). */
+function wrap(text, max, o) {
+  const lines = []
+  let line = ''
+  for (const word of text.trim().split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word
+    if (line && measure(next, o) > max) {
+      lines.push(line)
+      line = word
+    } else line = next
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+/** Largura e altura de um PNG, lidas do cabeçalho (IHDR). */
+function pngSize(file) {
+  const b = readFileSync(path.join(IMAGES, file))
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }
 }
 
 let doc = null
@@ -388,18 +425,31 @@ function projectCard(p, ci, flip) {
   const tx = flip ? fx + fw + 56 : 56 // coluna de texto
   const colW = flip ? W - tx - 48 : fx - 56 - 48
 
-  // a marca da LZdev vem do <use>; GlobalTime e Fileosophy, dos próprios logos
-  const logoImg = p.logo === 'lzdev' ? null : dataUri(`logo-${p.logo}.png`)
-  const lp = p.logoPx ?? 30 // logos altos e estreitos (o Atlas) pedem um quadro maior
-  const logo = `<rect x="${tx}" y="64" width="48" height="48" rx="13" fill="${t.surface2}" stroke="${t.lineStrong}"/>${
-    logoImg ? `<image x="${tx + 24 - lp / 2}" y="${88 - lp / 2}" width="${lp}" height="${lp}" href="${logoImg}"/>` : mark(tx + 24, 88, 30)
-  }`
+  // o logo cabe em 32×36 pela proporção: um logo alto (o Atlas) ganha altura
+  const ls = pngSize(`logo-${p.id}.png`)
+  const k = Math.min(32 / ls.w, 36 / ls.h)
+  const lw = r1(ls.w * k), lh = r1(ls.h * k)
+  const logo = `<rect x="${tx}" y="64" width="48" height="48" rx="13" fill="${t.surface2}" stroke="${t.lineStrong}"/><image x="${r1(tx + 24 - lw / 2)}" y="${r1(88 - lh / 2)}" width="${lw}" height="${lh}" href="${dataUri(`logo-${p.id}.png`)}"/>`
+
+  // o que vem do projetos.json tem de caber no cartão — senão, o erro diz o que encurtar
+  const textO = { size: 15.5 }
+  const lines = wrap(p.descricao, colW, textO)
+  if (lines.length > 4) {
+    fail(`projetos.json, "${p.nome}": a "descricao" ocupa ${lines.length} linhas no cartão e cabem 4. Encurte o texto (hoje, ${p.descricao.length} caracteres; uns 190 cabem).`)
+  }
+  if (measure(p.nome, { fam: 'display', w: 800, size: 38, ls: -1.2 }) > colW) {
+    fail(`projetos.json, "${p.nome}": o "nome" não cabe numa linha do cartão. Use um nome mais curto.`)
+  }
+  const chipsW = p.tags.reduce((sum, name) => sum + (TECH_ICON[name] ? 30 : 12) + measure(name, { w: 500, size: 12 }) + 12 + 8, -8)
+  if (chipsW > colW) {
+    fail(`projetos.json, "${p.nome}": as "tags" não cabem numa linha do cartão. Tire uma ou use nomes mais curtos.`)
+  }
 
   const urlO = { size: 14, w: 600 }
   const uw = 20 + 16 + 10 + measure(p.urlLabel, urlO) + 10 + 14 + 18
-  const shot = dataUri(`screen-${p.screen}.webp`)
+  const shot = dataUri(`screen-${p.id}.webp`)
 
-  const defs = `${bg.defs}${p.logo === 'lzdev' ? markDef() : ''}
+  const defs = `${bg.defs}
 ${gridDefs(t, { w: W, h: H, cx: fx + fw / 2, cy: H / 2, rx: 0.5 })}${radial('acc', accent, 0.22)}${glowFilter('glow', 8)}
 <clipPath id="clip"><rect width="${W}" height="${H}" rx="24"/></clipPath>
 <clipPath id="shot"><path d="M${fx} ${fy + barH}h${fw}v${shotH - 12}a12 12 0 0 1-12 12h-${fw - 24}a12 12 0 0 1-12-12z"/></clipPath>
@@ -421,9 +471,9 @@ ${T(fx + fw / 2 + 0, fy + 21.5, p.urlLabel, { size: 12, fill: t.faint, anchor: '
 <image x="${fx}" y="${fy + barH}" width="${fw}" height="${shotH}" href="${shot}" preserveAspectRatio="xMidYMin slice" clip-path="url(#shot)"/>
 </g>
 <g class="rise">${logo}</g>
-<g class="rise" style="${delay(0.1)}">${T(tx, 160, p.name, { fam: 'display', w: 800, size: 38, ls: -1.2, fill: t.ink, max: colW })}</g>
-<g class="rise" style="${delay(0.2)}">${p.text.map((l, i) => T(tx, 198 + i * 25, l, { size: 15.5, fill: t.muted, max: colW })).join('')}</g>
-${techChips(tx, 306, p.stack, t)}
+<g class="rise" style="${delay(0.1)}">${T(tx, 160, p.nome, { fam: 'display', w: 800, size: 38, ls: -1.2, fill: t.ink })}</g>
+<g class="rise" style="${delay(0.2)}">${lines.map((l, i) => T(tx, 198 + i * 25, l, { ...textO, fill: t.muted })).join('')}</g>
+${techChips(tx, 306, p.tags, t)}
 <g class="rise" style="${delay(0.8)}">
 <rect x="${tx}" y="352" width="${r1(uw)}" height="42" rx="21" fill="#fff"/>
 <g clip-path="url(#btn)"><rect x="${tx}" y="352" width="70" height="42" fill="url(#sh)" class="sheen" style="${delay(1.8 + ci * 0.6)}"/></g>
@@ -432,7 +482,7 @@ ${T(tx + 46, 378, p.urlLabel, { ...urlO, fill: '#000' })}
 ${SI('arrowUpRight', tx + uw - 32, 366, 14, '#000', 2)}
 </g>`
 
-  return finalize(`project-${p.id}`, { w: W, h: H, defs, body, title: `${p.name} — ${p.text.join(' ')}` })
+  return finalize(`project-${p.id}`, { w: W, h: H, defs, body, title: `${p.nome} — ${p.descricao}` })
 }
 
 /** STACK — três camadas, com os logos oficiais. */
@@ -662,7 +712,7 @@ mkdirSync(ASSETS, { recursive: true })
 
 make('hero', hero)
 make('cta', ctaCard)
-C.projects.items.forEach((p, i) => make(`project-${p.id}`, () => projectCard(p, i, i % 2 === 1)))
+PROJECTS.forEach((p, i) => make(`project-${p.id}`, () => projectCard(p, i, i % 2 === 1)))
 
 for (const t of Object.values(THEMES)) {
   for (const l of C.links) make(`link-${l.id}-${t.name}`, () => linkPill(l, t))
@@ -698,8 +748,8 @@ const flat = (line) => line.map((p) => p.text).join('')
 function readme(base) {
   const block = (...lines) => lines.flat().join('\n')
   const space = (n = 1) => '<br>'.repeat(n)
-  const projects = C.projects.items.map((p) =>
-    `<a href="https://github.com/${C.org.login}/${p.repo}">${pic(base, `project-${p.id}`, `${p.name} — ${p.text.join(' ')}`, '100%', { themed: false })}</a>`,
+  const projects = PROJECTS.map((p) =>
+    `<a href="${p.link}">${pic(base, `project-${p.id}`, `${p.nome} — ${p.descricao}`, '100%', { themed: false })}</a>`,
   )
   const principles = []
   for (let i = 0; i < C.principles.length; i += 3) {
@@ -711,7 +761,8 @@ function readme(base) {
   return [
     `<!--
   README da organização LZdev — gerado por scripts/build.mjs.
-  Não edite à mão: altere scripts/content.mjs e rode \`npm run build\`.
+  Não edite à mão: os projetos ficam em projetos.json (o workflow
+  "Atualizar projetos" gera tudo de novo); o resto, em scripts/content.mjs.
 -->`,
     block(
       '<div align="center">',

@@ -1,0 +1,74 @@
+# Gera o README da organização de novo a partir do projetos.json.
+#
+# RODA SOZINHO a cada commit que muda o projetos.json ou o scripts/content.mjs
+# (editados pelo próprio GitHub, sem abrir o projeto): baixa os logos que
+# mudaram, tira o print só de projeto novo, refaz os cartões e publica.
+#
+# RODA À MÃO para refazer prints: Actions → "Atualizar projetos" → Run workflow,
+# com "todos" ou os nomes dos projetos (ex.: fileosophy).
+#
+# Com o projetos.json errado, o workflow falha dizendo o que corrigir e o
+# README no ar continua como está. Passo a passo: docs/PROJETOS.md.
+name: Atualizar projetos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - projetos.json
+      - scripts/content.mjs
+  workflow_dispatch:
+    inputs:
+      prints:
+        description: 'Prints: "novos" (só projeto sem print), "todos", ou nomes separados por vírgula (ex.: fileosophy, lzdev-website)'
+        required: true
+        default: novos
+
+permissions:
+  contents: write
+
+# Duas execuções ao mesmo tempo disputariam o mesmo commit.
+concurrency:
+  group: projetos
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Pillow prepara as imagens; fontTools + brotli recortam as fontes de cada SVG.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow fonttools brotli
+
+      # Com o projetos.json inválido, falha aqui e nada é publicado.
+      - name: Prints e logos
+        run: npm run portfolio
+        env:
+          PORTFOLIO_PRINTS: ${{ inputs.prints || 'novos' }}
+
+      - name: Preparar imagens
+        run: npm run images
+
+      - name: Gerar cartões e README
+        run: npm run build
+
+      - name: Publicar
+        run: |
+          git add -A profile scripts/images
+          if git diff --cached --quiet; then
+            echo "Nada mudou no README."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "README atualizado pelo projetos.json (prints: ${{ inputs.prints || 'novos' }})"
+          git push

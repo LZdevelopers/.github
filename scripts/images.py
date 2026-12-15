@@ -1,27 +1,29 @@
 """
 Prepara as imagens que o build.mjs embute nos SVGs:
 
-  scripts/images/src/   originais (logos dos projetos e prints dos sites)
+  scripts/images/src/   originais: logo-<projeto>.png e screen-<projeto>.png
+                        (saem do `npm run portfolio`) e logo-lzdev.png
   scripts/images/       versões prontas: recortadas, no tamanho de uso
 
-  logo-lzdev.png        a marca da LZdev, recortada do logo.png original do
-                        site (mesmo arquivo de onde sai o logo-mark do site)
-  logo-*.png            símbolos do GlobalTime e do Fileosophy (este, renderizado
-                        do logo-atlas.svg do projeto, em branco)
-  screen-*.webp         prints dos sites, 1200px de largura
+  logo-lzdev.png        a marca da LZdev do hero e do CTA, recortada do
+                        logo original do site
+  logo-<projeto>.png    o logo de cada projeto do projetos.json, recortado
+                        justo e, com "logoBranca": true, pintado de branco
+  screen-<projeto>.webp o print de cada projeto, 1200×675 (16:9)
   avatar-<login>.webp   foto do GitHub de cada dev (baixada na hora)
 
-Rodar quando trocar um print, um logo ou a foto de alguém no GitHub:
+Roda depois do `npm run portfolio` (o workflow encadeia os dois):
     pip install pillow
     python scripts/images.py        (ou: npm run images)
 """
 import io
 import json
 import re
+import unicodedata
 import urllib.request
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 HERE = Path(__file__).parent
 SRC = HERE / "images" / "src"
@@ -41,32 +43,53 @@ def crop_to_art(im, threshold=40):
     return square
 
 
-def logo(name, size, white=False):
-    im = Image.open(SRC / f"logo-{name}.png").convert("RGBA")
+def hero_mark(size=480):
+    """A marca da LZdev do hero e do CTA: quadrada, branca, no tamanho do <defs>."""
+    im = Image.open(SRC / "logo-lzdev.png").convert("RGBA")
     out = crop_to_art(im).resize((size, size), Image.LANCZOS)
+    out = Image.merge("LA", (Image.new("L", out.size, 255), out.split()[3]))
+    out.save(OUT / "logo-lzdev.png", optimize=True)
+
+
+def project_logo(pid, white, size=160):
+    """Logo do cartão: recortado justo na arte (o build encaixa pela proporção).
+    Com "logoBranca", vira branco: num logo com transparência só o alfa conta;
+    num logo em fundo claro e opaco, a parte escura vira a arte."""
+    im = Image.open(SRC / f"logo-{pid}.png").convert("RGBA")
     if white:
-        # arte de traço branco: só o alfa importa, e cinza + alfa pesa bem menos
-        out = Image.merge("LA", (Image.new("L", out.size, 255), out.split()[3]))
-    out.save(OUT / f"logo-{name}.png", optimize=True)
+        alpha = im.split()[3]
+        if alpha.getextrema()[0] >= 250:  # sem transparência: arte escura em fundo claro
+            alpha = ImageOps.invert(im.convert("L"))
+        im = Image.merge("RGBA", (*(Image.new("L", im.size, 255),) * 3, alpha))
+    box = im.split()[3].point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not box:
+        raise SystemExit(f"o logo de {pid} saiu vazio: confira o endereço em projetos.json")
+    im = im.crop(box)
+    k = size / max(im.size)
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    if white:  # cinza + alfa pesa bem menos
+        im = Image.merge("LA", (Image.new("L", im.size, 255), im.split()[3]))
+    im.save(OUT / f"logo-{pid}.png", optimize=True)
 
 
-def screen(name, width=1200, crop=False):
-    """Print em 16:9 (a janela do cartão). Mais largo que isso, o print ganha
-    altura embaixo na cor do fundo da página — em vez de perder as laterais."""
-    im = Image.open(SRC / f"screen-{name}.png").convert("RGB")
-    if crop and im.width * 9 > im.height * 16:
-        # página com margens laterais largas: corta as laterais, centrado
+def screen(pid, width=1200):
+    """Print em 16:9 (a janela do cartão), cobrindo pelo topo e pelo centro."""
+    im = Image.open(SRC / f"screen-{pid}.png").convert("RGB")
+    if im.width * 9 > im.height * 16:  # mais largo: corta as laterais
         w = round(im.height * 16 / 9)
         x = (im.width - w) // 2
         im = im.crop((x, 0, x + w, im.height))
-    target_h = round(im.width * 9 / 16)
-    if im.height < target_h:
-        fill = im.getpixel((8, im.height - 8))
-        canvas = Image.new("RGB", (im.width, target_h), fill)
-        canvas.paste(im, (0, 0))
-        im = canvas
-    h = round(im.height * width / im.width)
-    im.resize((width, h), Image.LANCZOS).save(OUT / f"screen-{name}.webp", "WEBP", quality=80, method=6)
+    else:  # mais alto: fica o topo
+        im = im.crop((0, 0, im.width, round(im.width * 9 / 16)))
+    h = round(width * 9 / 16)
+    im.resize((width, h), Image.LANCZOS).save(OUT / f"screen-{pid}.webp", "WEBP", quality=80, method=6)
+
+
+def slug(nome):
+    """O mesmo slug de scripts/projetos.mjs: "LZdev Website" → "lzdev-website"."""
+    s = unicodedata.normalize("NFD", nome)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
 def avatar(login, size=192):
@@ -77,12 +100,24 @@ def avatar(login, size=192):
 
 
 if __name__ == "__main__":
-    logo("lzdev", 480, white=True)
-    logo("global-time", 160, white=True)
-    logo("fileosophy", 160, white=True)
-    for s in ("lzdev-website", "global-time"):
-        screen(s)
-    screen("fileosophy", crop=True)
+    hero_mark()
+    projects = json.loads((HERE.parent / "projetos.json").read_text(encoding="utf-8-sig"))
+    ids = set()
+    for p in projects:
+        pid = slug(p["nome"])
+        ids.add(pid)
+        for kind in ("logo", "screen"):
+            if not (SRC / f"{kind}-{pid}.png").exists():
+                raise SystemExit(f"falta scripts/images/src/{kind}-{pid}.png: rode `npm run portfolio` antes")
+        project_logo(pid, p.get("logoBranca", False))
+        screen(pid)
+
+    # projeto que saiu do projetos.json: a imagem dele sai junto
+    for f in OUT.glob("*.*"):
+        m = re.match(r"(?:logo|screen)-(.+)\.(?:png|webp)$", f.name)
+        if m and m[1] != "lzdev" and m[1] not in ids:
+            f.unlink()
+            print(f"removido scripts/images/{f.name}")
 
     # logins dos devs: lidos do content.mjs, para não manter a lista em dois lugares
     content = (HERE / "content.mjs").read_text(encoding="utf-8")

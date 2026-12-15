@@ -1,6 +1,7 @@
 <!--
   README da organização LZdev — gerado por scripts/build.mjs.
-  Não edite à mão: altere scripts/content.mjs e rode `npm run build`.
+  Não edite à mão: os projetos ficam em projetos.json (o workflow
+  "Atualizar projetos" gera tudo de novo); o resto, em scripts/content.mjs.
 -->
 
 <div align="center">
@@ -14,7 +15,7 @@
 <br>
 <a href="https://github.com/LZdevelopers/LZdev-Website"><img alt="LZdev Website — O nosso próprio site: página única focada em conversão, em português, inglês e espanhol, com a estrela da marca em 3D, que gira e reage ao mouse, desenhada em canvas, sem biblioteca 3D." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-lzdev-website.svg" width="100%"></a>
 <br><br>
-<a href="https://github.com/LZdevelopers/Global-Time"><img alt="GlobalTime — Hora certa sincronizada no seu fuso e 15 ferramentas de tempo — relógio mundial, calendário com feriados, clima e mais — em 13 idiomas, PWA offline e sem nenhuma dependência em produção." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-global-time.svg" width="100%"></a>
+<a href="https://github.com/LZdevelopers/Global-Time"><img alt="GlobalTime — Hora certa sincronizada no seu fuso e 15 ferramentas de tempo — relógio mundial, calendário com feriados, clima e mais — em 13 idiomas, PWA offline e sem nenhuma dependência em produção." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-globaltime.svg" width="100%"></a>
 <br><br>
 <a href="https://github.com/LZdevelopers/Fileosophy"><img alt="Fileosophy — 71 ferramentas para converter, comprimir, cortar e juntar vídeo, áudio, imagem, PDF e documentos. Quase tudo roda no navegador, com WebAssembly: gratuito, sem cadastro e sem enviar seus arquivos." src="https://raw.githubusercontent.com/LZdevelopers/.github/main/profile/assets/project-fileosophy.svg" width="100%"></a>
 <br><br><br>
