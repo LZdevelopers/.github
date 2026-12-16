@@ -683,6 +683,14 @@ function fontData(fam, chars) {
 /*  MONTAGEM                                                                  */
 /* ========================================================================== */
 const written = []
+/**
+ * Versão de cada SVG (hash do conteúdo), posta no endereço da imagem no
+ * README: `…/hero.svg?v=1a2b3c4d5e`. O GitHub passa as imagens do README pelo
+ * proxy dele (camo), que guarda em cache pelo ENDEREÇO — sem a versão, um
+ * cartão refeito continuava aparecendo antigo na página da organização. Mudou
+ * o conteúdo, muda o endereço, e o GitHub e o navegador buscam de novo.
+ */
+const VERSION = {}
 
 function finalize(name, { w, h, defs = '', body, title }) {
   const fonts = ['display', 'sans']
@@ -698,6 +706,7 @@ ${body}
 `.replace(/\n\s*\n/g, '\n')
   writeFileSync(path.join(ASSETS, `${name}.svg`), svg)
   written.push({ name, bytes: Buffer.byteLength(svg) })
+  VERSION[name] = createHash('sha1').update(svg).digest('hex').slice(0, 10)
   return { name, w, h }
 }
 
@@ -732,7 +741,10 @@ for (const t of Object.values(THEMES)) {
  * cor do visitante; o <img> é a reserva (escuro, o tema da marca).
  */
 function pic(base, name, alt, width, { themed = true } = {}) {
-  const src = (th) => `${base}/${name}${themed ? `-${th}` : ''}.svg`
+  const src = (th) => {
+    const file = `${name}${themed ? `-${th}` : ''}`
+    return `${base}/${file}.svg?v=${VERSION[file]}`
+  }
   const img = `<img alt="${esc(alt)}" src="${src('dark')}"${width ? ` width="${width}"` : ''}>`
   if (!themed) return img
   return `<picture><source media="(prefers-color-scheme: dark)" srcset="${src('dark')}"><source media="(prefers-color-scheme: light)" srcset="${src('light')}">${img}</picture>`

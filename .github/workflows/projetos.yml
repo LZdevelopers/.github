@@ -1,8 +1,10 @@
 # Gera o README da organização de novo a partir do projetos.json.
 #
-# RODA SOZINHO a cada commit que muda o projetos.json ou o scripts/content.mjs
-# (editados pelo próprio GitHub, sem abrir o projeto): baixa os logos que
-# mudaram, tira o print só de projeto novo, refaz os cartões e publica.
+# RODA SOZINHO a cada commit que muda o projetos.json (editado pelo próprio
+# GitHub, sem abrir o projeto), o scripts/ (textos e gerador) ou este arquivo:
+# baixa os logos que mudaram, tira o print só de projeto novo, refaz os
+# cartões e publica. O commit do próprio workflow não o dispara de novo (o
+# GitHub não dispara workflows por pushes feitos com o GITHUB_TOKEN).
 #
 # RODA À MÃO para refazer prints: Actions → "Atualizar projetos" → Run workflow,
 # com "todos" ou os nomes dos projetos (ex.: fileosophy).
@@ -16,7 +18,8 @@ on:
     branches: [main]
     paths:
       - projetos.json
-      - scripts/content.mjs
+      - scripts/**
+      - .github/workflows/projetos.yml
   workflow_dispatch:
     inputs:
       prints:
