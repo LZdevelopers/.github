@@ -1,6 +1,7 @@
 {
   "lzdev-website": {
-    "logo": "https://raw.githubusercontent.com/LZdevelopers/LZdev-Website/main/public/logo-mark-256.png"
+    "logo": "https://raw.githubusercontent.com/LZdevelopers/LZdev-Website/main/public/logo-mark-256.png",
+    "print": null
   },
   "globaltime": {
     "logo": "https://raw.githubusercontent.com/LZdevelopers/Global-Time/main/logos/logo-white.png",
